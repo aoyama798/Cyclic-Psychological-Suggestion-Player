@@ -2026,7 +2026,6 @@ body.immersive .front-content {
 }
 
 .tool-btn.underline{
-    text-decoration:underline;
     text-decoration-thickness:2px;
 }
 
@@ -2055,8 +2054,13 @@ body.immersive .front-content {
 }
 
 .underline{
-    text-decoration:underline;
-    text-decoration-thickness:3px;
+    text-decoration: none;
+    -webkit-text-emphasis: filled dot;
+    text-emphasis: filled dot;
+    -webkit-text-emphasis-position: under;
+    text-emphasis-position: under;
+    papadding-top: 5px;
+
 }
 
 .danger{
