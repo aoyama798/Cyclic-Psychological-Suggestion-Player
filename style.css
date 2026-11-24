@@ -1065,48 +1065,75 @@ button.secondary { background:#3a3f4b; }
    其它组件
 ===================================================================== */
 
-.cardDeckSelect{
-    width:100%;
-
-    margin-bottom:12px;
-
-    padding:12px;
-
-    background:#262b36;
-
-    color:#fff;
-
-    border:none;
-    border-radius:12px;
-
-    font-size:16px;
-}
-.card-table{
-
-    width:100%;
-
-    border-collapse:collapse;
-
-    margin:20px 0;
-
-    font-size:.9em;
+.cardDeckSelect {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #262b36;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
 }
 
-.card-table td{
-
-    border:1px solid rgba(255,255,255,.15);
-
-    padding:10px 14px;
-
-    text-align:center;
+.card-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 20px 0;
+    font-size: .9em;
 }
 
+/* 单元格基础样式 */
+.card-table td,
+.card-table th {
+    border-right: 1px solid rgba(255,255,255,.15);
+    border-bottom: 1px solid rgba(255,255,255,.15);
+    padding: 10px 14px;
+    text-align: left;
+}
+
+/* 左侧边框 */
+.card-table tr td:first-child,
+.card-table tr th:first-child {
+    border-left: 1px solid rgba(255,255,255,.15);
+}
+
+/* 顶部边框 */
+.card-table tr:first-child td,
+.card-table tr:first-child th {
+    border-top: 1px solid rgba(255,255,255,.15);
+}
+
+/* 左上角圆角 */
+.card-table tr:first-child td:first-child,
+.card-table tr:first-child th:first-child {
+    border-top-left-radius: 6px;
+}
+
+/* 右上角圆角 */
+.card-table tr:first-child td:last-child,
+.card-table tr:first-child th:last-child {
+    border-top-right-radius: 6px;
+}
+
+/* 左下角圆角 */
+.card-table tr:last-child td:first-child,
+.card-table tr:last-child th:first-child {
+    border-bottom-left-radius: 6px;
+}
+
+/* 右下角圆角 */
+.card-table tr:last-child td:last-child,
+.card-table tr:last-child th:last-child {
+    border-bottom-right-radius: 6px;
+}
+/* =========
 .card-table tr:first-child{
-
     background:rgba(255,255,255,.08);
-
     font-weight:700;
 }
+
 /* ==================== 编辑/添加卡片模态 ==================== */
 
 #addCardModal .modal-content{
@@ -2026,6 +2053,7 @@ body.immersive .front-content {
 }
 
 .tool-btn.underline{
+    text-decoration:underline;
     text-decoration-thickness:2px;
 }
 
@@ -2054,13 +2082,8 @@ body.immersive .front-content {
 }
 
 .underline{
-    text-decoration: none;
-    -webkit-text-emphasis: filled dot;
-    text-emphasis: filled dot;
-    -webkit-text-emphasis-position: under;
-    text-emphasis-position: under;
-    papadding-top: 5px;
-
+    text-decoration:underline;
+    text-decoration-thickness:3px;
 }
 
 .danger{
