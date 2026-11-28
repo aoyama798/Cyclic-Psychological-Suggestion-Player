@@ -2521,6 +2521,7 @@ function nextCard() {
 
 
 
+
 function prevCard() {
 
     if (currentCards.length === 0) return;
@@ -2529,13 +2530,33 @@ function prevCard() {
 
     animateCard('prev', () => {
 
-        currentIndex = (
-            currentIndex - 1 + currentCards.length
-        ) % currentCards.length;
+        // 当前是 Summary
+        if (currentCards[currentIndex].isSummary) {
 
+            // 不允许循环翻到最后一张
+            return;
+        }
+
+        // 当前是第一张真实卡片
+        if (currentIndex === 1) {
+
+            // 返回 Summary
+            currentIndex = 0;
+
+        } else {
+
+            // 返回上一张真实卡片
+            currentIndex--;
+
+            // 更新恢复位置
+            resumeIndex = currentIndex - 1;
+        }
+
+        // 保存复习进度
         saveReviewProgress();
     });
 }
+
 
 // ==========================================================
 // 检查是否进入新的复习周期
