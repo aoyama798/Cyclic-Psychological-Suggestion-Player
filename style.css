@@ -35,19 +35,14 @@
 /*==========主菜单 主菜单 主菜单 主菜单 主菜单 开始======*/
 /*==========主菜单 主菜单 主菜单 主菜单 主菜单 开始======*/
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: SimSun;
     background: var(--bg);
     color: #fff;
     min-height: 100vh;
     overflow-x: hidden;
     overflow-y: auto;
 }
-#cardFront {
-    font-family: "Microsoft YaHei", "PingFang SC",
-                 "Noto Sans SC", sans-serif;
-    line-height: 1.8;
-    font-weight: 400;
-}
+
 .screen {
     display: none;
     height: 100vh;
@@ -80,16 +75,6 @@ h1 {
     h1{
         font-size:1rem;
     }
-}
-
-.summary-label {
-    text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: #8b93a5;
-    margin-bottom: 16px;
-    opacity: 0.85;
 }
 
 
@@ -125,7 +110,7 @@ h1 {
     padding: 20px 0;                    /* 增加上下呼吸空间 */
 }
 
-/* Hover 效果 */
+/* Hover 效果 ❌弃用❌*/
  /* 
 .bubble:hover {
     transform: scale(1.05) translateY(0px);
@@ -136,6 +121,8 @@ h1 {
     transform: scale(1.96);
 }
 */
+
+
 /* ====================== Emoji ====================== */
 .bubble > *:first-child {
     font-size: 58px;           /* 可自行调整大小 */
@@ -1078,75 +1065,48 @@ button.secondary { background:#3a3f4b; }
    其它组件
 ===================================================================== */
 
-.cardDeckSelect {
-    width: 100%;
-    margin-bottom: 12px;
-    padding: 12px;
-    background: #262b36;
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
+.cardDeckSelect{
+    width:100%;
+
+    margin-bottom:12px;
+
+    padding:12px;
+
+    background:#262b36;
+
+    color:#fff;
+
+    border:none;
+    border-radius:12px;
+
+    font-size:16px;
+}
+.card-table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    margin:20px 0;
+
+    font-size:.9em;
 }
 
-.card-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin: 20px 0;
-    font-size: .9em;
+.card-table td{
+
+    border:1px solid rgba(255,255,255,.15);
+
+    padding:10px 14px;
+
+    text-align:center;
 }
 
-/* 单元格基础样式 */
-.card-table td,
-.card-table th {
-    border-right: 1px solid rgba(255,255,255,.15);
-    border-bottom: 1px solid rgba(255,255,255,.15);
-    padding: 10px 14px;
-    text-align: left;
-}
-
-/* 左侧边框 */
-.card-table tr td:first-child,
-.card-table tr th:first-child {
-    border-left: 1px solid rgba(255,255,255,.15);
-}
-
-/* 顶部边框 */
-.card-table tr:first-child td,
-.card-table tr:first-child th {
-    border-top: 1px solid rgba(255,255,255,.15);
-}
-
-/* 左上角圆角 */
-.card-table tr:first-child td:first-child,
-.card-table tr:first-child th:first-child {
-    border-top-left-radius: 6px;
-}
-
-/* 右上角圆角 */
-.card-table tr:first-child td:last-child,
-.card-table tr:first-child th:last-child {
-    border-top-right-radius: 6px;
-}
-
-/* 左下角圆角 */
-.card-table tr:last-child td:first-child,
-.card-table tr:last-child th:first-child {
-    border-bottom-left-radius: 6px;
-}
-
-/* 右下角圆角 */
-.card-table tr:last-child td:last-child,
-.card-table tr:last-child th:last-child {
-    border-bottom-right-radius: 6px;
-}
-/* =========
 .card-table tr:first-child{
+
     background:rgba(255,255,255,.08);
+
     font-weight:700;
 }
-
 /* ==================== 编辑/添加卡片模态 ==================== */
 
 #addCardModal .modal-content{
@@ -1207,6 +1167,56 @@ button.secondary { background:#3a3f4b; }
 
 /* ==================== 编辑/添加卡片模态结束 ==================== */
 
+
+
+
+/* =========================
+   Summary 专属卡片样式
+========================= *//* =========================
+   Summary 专属卡片样式
+========================= *//* =========================
+   Summary 专属卡片样式
+========================= */
+
+.summary-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #8b93a5;
+    margin-bottom: 16px;
+    opacity: 0.85;
+}
+
+/* =========================================
+   Summary 专属玻璃拟态风格
+========================================= */
+
+.card.summary-card {
+}
+
+/* Summary 顶部标识 */
+.card.summary-card .summary-label {
+
+}
+
+/* Summary 正文 */
+.card.summary-card #front,
+.card.summary-card .card-content {
+   fonfont-family: SimSun;
+}
+
+.card.summary-card {
+    font-family: SimSun;
+}
+
+/* =========================
+   Summary 专属卡片样式
+========================= *//* =========================
+   Summary 专属卡片样式
+========================= *//* =========================
+   Summary 专属卡片样式
+========================= */
 
 
 
@@ -2066,7 +2076,6 @@ body.immersive .front-content {
 }
 
 .tool-btn.underline{
-    text-decoration:underline;
     text-decoration-thickness:2px;
 }
 
@@ -2095,8 +2104,13 @@ body.immersive .front-content {
 }
 
 .underline{
-    text-decoration:underline;
-    text-decoration-thickness:3px;
+    text-decoration: none;
+    -webkit-text-emphasis: filled dot;
+    text-emphasis: filled dot;
+    -webkit-text-emphasis-position: under;
+    text-emphasis-position: under;
+    papadding-top: 5px;
+
 }
 
 .danger{
