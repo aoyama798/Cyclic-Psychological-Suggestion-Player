@@ -16,6 +16,13 @@ let currentIndex = 0;
 let autoMode = false;
 let timer = null;
 let currentCards = [];
+// ==================== 每日复习进度 ====================
+// 当前复习周期日期
+let reviewSessionDate = null;
+// 当天固定的卡片顺序
+let reviewOrderIds = [];
+// Firestore 保存任务队列，避免连续翻卡时写入顺序错乱
+let reviewProgressQueue = Promise.resolve();
 let editingDeckId = null;
 let editingCardId = null;
 let sortableInstance = null;   // Sortable.js 实例
@@ -516,57 +523,6 @@ document.getElementById("deckNote").value = deck.note || "";
     await loadDeckCheckin();
 }
 
-// ==================== 复习前阅读分类笔记 ====================
-
-function showDeckReview(deckId, deck) {
-    deckReviewMode = true;
-    deckReviewId = deckId;
-    deckReviewData = deck;
-
-    const modal = document.getElementById("deckModal");
-    modal.classList.add("deck-review-mode");
-
-    document.getElementById("modalTitle").textContent =
-        `${deck.icon || "📌"} ${deck.name || "分类"}`;
-
-    document.getElementById("deckName").value = deck.name || "";
-    document.getElementById("deckIcon").value = deck.icon || "";
-    document.getElementById("deckNote").value = deck.note || "";
-
-    document.getElementById("deckName").readOnly = true;
-    document.getElementById("deckIcon").readOnly = true;
-    document.getElementById("deckNote").readOnly = true;
-
-    document.getElementById("deleteDeckBtn").style.display = "none";
-    document.getElementById("saveBtn").style.display = "none";
-    document.getElementById("deckGoBtn").style.display = "flex";
-
-    modal.style.display = "flex";
-    loadDeckCheckin();
-}
-
-function goFromDeckReview() {
-    if (!deckReviewMode || !deckReviewId || !deckReviewData) return;
-
-    const deckId = deckReviewId;
-    const deck = deckReviewData;
-
-    hideDeckModal();
-    startPlayer(deckId, deck);
-}
-
-// 阅读模式下：点击模态框遮罩区域即可取消，不需要单独的“取消”按钮
-const deckModal = document.getElementById("deckModal");
-if (deckModal) {
-    deckModal.addEventListener("click", (e) => {
-        if (deckReviewMode && e.target === deckModal) {
-            hideDeckModal();
-        }
-    });
-}
-
-
-
 
 async function saveDeck() {
 
@@ -798,7 +754,7 @@ async function showHiddenDeckModal() {
         // 关闭“管理已隐藏分类”
         hideHiddenDeckModal();
 
-// 与主页普通分类保持一致：直接进入复习
+        // 与主页普通分类保持一致：直接进入复习
         startPlayer(doc.id, deck);
     });
 
@@ -2237,7 +2193,6 @@ async function startPlayer(deckId, deck) {
     document.getElementById('mainMenu').classList.remove('active');
     document.getElementById('player').classList.add('active');
     deckTitleEl.textContent = deck.name;
-    currentIndex = 0;
     await loadCards();
     initMobileGesture();
 }
@@ -2257,8 +2212,8 @@ async function backToMenu() {
         }
     }
 
-    sortCardsByPriority();
-    currentIndex = 0;
+// 退出前保存当前复习进度
+await saveReviewProgress();
 
     document.getElementById('player').classList.remove('active');
     document.getElementById('mainMenu').classList.add('active');
@@ -2267,7 +2222,13 @@ async function backToMenu() {
     await loadDecks();
 }
 
+
 async function loadCards() {
+
+    // ======================================================
+    // 1. 获取当前分类的全部真实卡片
+    // ======================================================
+
     const snapshot = await db.collection('cards')
         .where('deckId', '==', currentDeckKey)
         .get();
@@ -2277,34 +2238,123 @@ async function loadCards() {
         ...doc.data()
     }));
 
-    sortCardsByPriority();
+    // ======================================================
+    // 2. 获取当前复习周期和保存的进度
+    // ======================================================
 
-    // ===== 把 Summary 强制插成第一张 =====
-    try {
-        const deckSnap = await db.collection('decks')
-            .doc(currentDeckKey)
-            .get();
+    const today = getReviewDayKey();
 
-        const note = (deckSnap.data()?.note || '').trim();
+    const deckSnap = await db.collection("decks")
+        .doc(currentDeckKey)
+        .get();
 
-        if (note) {
-            // 去掉上次可能残留的虚拟卡，避免重复
-            currentCards = currentCards.filter(c => c.id !== '__summary__');
+    const deckData = deckSnap.exists
+        ? deckSnap.data()
+        : {};
 
-            currentCards.unshift({
-                id: '__summary__',          // 虚拟 ID，不存进 Firestore
-                front: note,
-                weight: 0,
-                isSummary: true             // 可选：方便以后特殊处理
-            });
-        }
-    } catch (e) {
-        console.warn('加载 Summary 卡片失败:', e);
+    // ======================================================
+    // 3. 恢复或创建当天的真实卡片顺序
+    // ======================================================
+
+    if (
+        deckData.reviewDate === today &&
+        Array.isArray(deckData.reviewOrder)
+    ) {
+
+        const cardMap = new Map(
+            currentCards.map(card => [card.id, card])
+        );
+
+        // 恢复当天保存的顺序
+        const savedCards = deckData.reviewOrder
+            .map(id => cardMap.get(id))
+            .filter(Boolean);
+
+        const savedIds = new Set(
+            savedCards.map(card => card.id)
+        );
+
+        // 新增的卡片追加到末尾
+        const newCards = currentCards.filter(
+            card => !savedIds.has(card.id)
+        );
+
+        sortCardListByPriority(newCards);
+
+        currentCards = [
+            ...savedCards,
+            ...newCards
+        ];
+
+        console.log("恢复当天真实卡片顺序");
+
+    } else {
+
+        // 新复习周期：重新按照优先级排序
+        sortCardListByPriority(currentCards);
+
+        console.log("新复习周期，重新排序");
     }
 
-    currentIndex = 0;   // 每次都从第一张（Summary）开始
+    // ======================================================
+    // 4. 保存真实卡片复习顺序（不包含 Summary）
+    // ======================================================
+
+    reviewSessionDate = today;
+
+    reviewOrderIds = currentCards.map(
+        card => card.id
+    );
+
+    // ======================================================
+    // 5. 获取 Summary 并插入第一张
+    // ======================================================
+
+    try {
+
+        const note = (deckData.note || '').trim();
+
+        // 清理可能残留的虚拟 Summary
+        currentCards = currentCards.filter(
+            card => card.id !== '__summary__'
+        );
+
+        if (note) {
+
+            currentCards.unshift({
+
+                id: '__summary__',
+
+                front: note,
+
+                weight: 0,
+
+                isSummary: true
+
+            });
+
+        }
+
+    } catch (e) {
+
+        console.warn('加载 Summary 卡片失败:', e);
+
+    }
+
+    // ======================================================
+    // 6. 每次进入复习，强制从第一张开始
+    // ======================================================
+
+    currentIndex = 0;
+
+    // 保存当天真实卡片顺序
+    await saveReviewProgress();
+
+    console.log("复习开始：Summary 优先");
+
     renderCard();
 }
+
 
 // ==================== 新版 renderCard（微信读书风格）===================
 function renderCard() {
@@ -2316,7 +2366,9 @@ function renderCard() {
 
     const card = currentCards[currentIndex];
     const cardEl = document.querySelector('.card');
-
+    // 根据卡片类型切换整体样式
+cardEl.classList.toggle('summary-card', !!card.isSummary);
+  
     // ==================== 卡牌分级 ====================
     cardEl.classList.remove('favorite', 'epic', 'mythic', 'legendary');
     const weight = card.weight || 0;
@@ -2326,6 +2378,11 @@ if (weight >= 100) { cardEl.classList.add('legendary'); } else if (weight >= 50)
 
     // ==================== 卡片内容渲染 ====================
     let html = card.front || '';
+
+// Summary 标识
+if (card.isSummary) {
+    html = `<div class="summary-label">· SUMMARY ·</div>` + html;
+}
     html = html.replace(/\n/g, '<br>');
     html = html.replace(/\[\[(.*?)\]\]/g, '<span class="big">$1</span>');
     html = html.replace(/\{\{(.*?)\}\}/g, '<span class="highlight">$1</span>');
@@ -2363,9 +2420,7 @@ if (weight >= 100) { cardEl.classList.add('legendary'); } else if (weight >= 50)
         return out;
     }
 );
-    frontEl.innerHTML = card.isSummary
-    ? `<div class="summary-label">· SUMMARY ·</div>${html}`
-    : html;
+    frontEl.innerHTML = html;
 
     // 关键优化：固定字号 + 智能双栏
     requestAnimationFrame(() => {
@@ -2384,6 +2439,7 @@ let text = `★${weight}`;
   
   document.getElementById('weightBadge').textContent = text; updateWeightHUD();
 }
+
 
 function getCardLevelIcon(weight) { 
   if (weight >= 100) { return { icon: "🌈", className: "legendary" }; } 
@@ -2433,23 +2489,76 @@ document.querySelector('.card').addEventListener('click', () => {
 });
 
 function nextCard() {
+
     if (currentCards.length === 0) return;
-    
+
+    // 检查是否已经进入新的复习周期
+    if (resetReviewSessionIfNewDay()) return;
+
     animateCard('next', () => {
+
         const card = currentCards[currentIndex];
+
         card.lastViewedAt = Date.now();
-        db.collection('cards').doc(card.id).update({ lastViewedAt: card.lastViewedAt });
+
+        db.collection('cards')
+            .doc(card.id)
+            .update({
+                lastViewedAt: card.lastViewedAt
+            });
 
         currentIndex = (currentIndex + 1) % currentCards.length;
+
+        // 保存下一张卡片的位置
+        saveReviewProgress();
     });
 }
 
+
 function prevCard() {
+
     if (currentCards.length === 0) return;
-    
+
+    if (resetReviewSessionIfNewDay()) return;
+
     animateCard('prev', () => {
-        currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+
+        currentIndex = (
+            currentIndex - 1 + currentCards.length
+        ) % currentCards.length;
+
+        saveReviewProgress();
     });
+}
+
+// ==========================================================
+// 检查是否进入新的复习周期
+// ==========================================================
+
+function resetReviewSessionIfNewDay() {
+
+    const today = getReviewDayKey();
+
+    if (today === reviewSessionDate) {
+        return false;
+    }
+
+    // 08:00 后第一次操作，重新排序
+    sortCardsByPriority();
+
+    reviewSessionDate = today;
+
+    reviewOrderIds = currentCards.map(
+        card => card.id
+    );
+
+    currentIndex = 0;
+
+    saveReviewProgress();
+
+    renderCard();
+
+    return true;
 }
 
 function toggleAuto() {
@@ -2469,10 +2578,56 @@ function toggleAuto() {
     }
 }
 
-function sortCardsByPriority() {
+// ==========================================================
+// 获取复习周期日期：每天 08:00 作为新一天的起点
+// ==========================================================
+
+function getReviewDayKey(date = new Date()) {
+    const reviewDate = new Date(date);
+
+    if (reviewDate.getHours() < 8) {
+        reviewDate.setDate(reviewDate.getDate() - 1);
+    }
+
+    return getLocalDateKey(reviewDate);
+}
+// ==========================================================
+// 保存当天复习进度
+// ==========================================================
+
+function saveReviewProgress() {
+    if (!currentDeckKey || !reviewSessionDate) {
+        return Promise.resolve();
+    }
+
+    const deckId = currentDeckKey;
+
+    const data = {
+        reviewDate: reviewSessionDate,
+        reviewOrder: [...reviewOrderIds],
+        reviewNextIndex: currentIndex
+    };
+
+    reviewProgressQueue = reviewProgressQueue
+        .catch(() => {})
+        .then(() => {
+            return db.collection("decks")
+                .doc(deckId)
+                .update(data);
+        })
+        .catch(error => {
+            console.error("保存复习进度失败：", error);
+        });
+
+    return reviewProgressQueue;
+}
+
+function sortCardListByPriority(cards) {
+
     const now = Date.now();
 
-    currentCards.sort((a, b) => {
+    cards.sort((a, b) => {
+
         const weightA = a.weight || 0;
         const weightB = b.weight || 0;
 
@@ -2487,6 +2642,10 @@ function sortCardsByPriority() {
 
         return scoreB - scoreA;
     });
+}
+
+function sortCardsByPriority() {
+    sortCardListByPriority(currentCards);
 }
 
 async function showAddCardModal() {
@@ -2614,7 +2773,7 @@ async function saveCard() {
 }
 
 async function editCurrentCard() {
-if (currentCards[currentIndex]?.isSummary) {
+    if (currentCards[currentIndex]?.isSummary) {
     return;
 }
     if (autoMode) toggleAuto();
@@ -2687,9 +2846,10 @@ function hideMoveCardModal() {
 }
 
 async function markImportant() {
-if (currentCards[currentIndex]?.isSummary) {
+  if (currentCards[currentIndex]?.isSummary) {
     return;
 }
+
     const card = currentCards[currentIndex];
 
     const newWeight = (card.weight || 0) + 1;
@@ -2706,8 +2866,8 @@ if (currentCards[currentIndex]?.isSummary) {
 }
 
 async function markMastered() {
-if (currentCards[currentIndex]?.isSummary) {
-    return;
+   if (currentCards[currentIndex]?.isSummary) {
+       return;
 }
     const card = currentCards[currentIndex];
 
