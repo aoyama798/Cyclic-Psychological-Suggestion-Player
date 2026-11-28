@@ -1,3 +1,20 @@
+document.addEventListener('click', function enterFullscreenOnce() {
+
+    const isPC = window.matchMedia(
+        '(pointer: fine) and (min-width: 768px)'
+    ).matches;
+
+    if (!isPC) return;
+
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen()
+            .catch(err => console.warn(err));
+    }
+
+    document.removeEventListener('click', enterFullscreenOnce);
+
+});
+
 // ==================== Firebase 配置 ====================
 const firebaseConfig = {
     apiKey: "AIzaSyAJUPZhafyM-0AS3_13h_o8LPWbupuhnro",
