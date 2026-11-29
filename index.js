@@ -1,20 +1,3 @@
-document.addEventListener('click', function enterFullscreenOnce() {
-
-    const isPC = window.matchMedia(
-        '(pointer: fine) and (min-width: 768px)'
-    ).matches;
-
-    if (!isPC) return;
-
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen()
-            .catch(err => console.warn(err));
-    }
-
-    document.removeEventListener('click', enterFullscreenOnce);
-
-});
-
 // ==================== Firebase 配置 ====================
 const firebaseConfig = {
     apiKey: "AIzaSyAJUPZhafyM-0AS3_13h_o8LPWbupuhnro",
@@ -2204,16 +2187,27 @@ ${lines.length > 20 ? '\n......' : ''}
     }
 }
 
-
 // ==================== 播放器功能 ====================
 
 async function startPlayer(deckId, deck) {
     currentDeckKey = deckId;
 
+    // 切换页面
     document.getElementById('mainMenu').classList.remove('active');
     document.getElementById('player').classList.add('active');
 
     deckTitleEl.textContent = deck.name;
+
+    // 仅 Windows 电脑进入复习时尝试全屏
+    const isWindows = /Windows/i.test(navigator.userAgent);
+
+    if (isWindows && !document.fullscreenElement) {
+        try {
+            await document.documentElement.requestFullscreen();
+        } catch (err) {
+            console.warn('进入全屏失败:', err);
+        }
+    }
 
     await loadCards();
 
@@ -2231,6 +2225,7 @@ async function backToMenu() {
 
     destroyWeightHUD();
 
+    // 退出复习时退出全屏
     if (document.fullscreenElement) {
         try {
             await document.exitFullscreen();
@@ -2248,7 +2243,6 @@ async function backToMenu() {
     // 返回主页后刷新主页数据
     await loadDecks();
 }
-
 
 
 // ==================== 加载复习卡片 ====================
