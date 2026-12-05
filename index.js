@@ -3041,9 +3041,37 @@ async function confirmMoveCard() {
 }
 
 // ==================== 快捷键 & 其他功能 ====================
+// ==================== 快捷键 & 其他功能 ====================
+// ==================== 快捷键 & 其他功能 ====================
+// ==================== 获取实际滚动容器 ====================
+function getCardScrollContainer() {
+
+    let el = frontEl;
+
+    while (el && el !== document.body) {
+
+        const style = window.getComputedStyle(el);
+
+        const canScroll =
+            el.scrollHeight > el.clientHeight + 1 &&
+            /auto|scroll|hidden|overlay/.test(style.overflowY);
+
+        if (canScroll) {
+            return el;
+        }
+
+        el = el.parentElement;
+    }
+
+    return null;
+}
+
+
+// 空格键阻止默认滚动
 document.addEventListener('keydown', (e) => {
     const tag = document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
     if (e.code === 'Space') {
         e.preventDefault();
     }
@@ -3061,10 +3089,7 @@ document.addEventListener("keydown", (e) => {
 
         // 权重
         case "+":
-            markImportant();
-            break;
-
-                case "=":
+        case "=":
             markImportant();
             break;
 
@@ -3072,7 +3097,38 @@ document.addEventListener("keydown", (e) => {
             markMastered();
             break;
 
-        // 翻页
+        // 上下方向键：滚动 div#front
+       // 上下方向键：滚动卡片实际滚动容器
+// 上下方向键：滚动阅读区域
+case "ArrowUp":
+case "ArrowDown": {
+    e.preventDefault();
+
+    const front = document.querySelector('.front');
+
+    if (front) {
+        front.scrollBy({
+            top: (e.key === "ArrowUp" ? -1 : 1)
+                * front.clientHeight * 0.8,
+            behavior: "smooth"
+        });
+    }
+
+    break;
+}
+
+        // 左右方向键：切换卡片
+        case "ArrowLeft":
+            e.preventDefault();
+            prevCard();
+            break;
+
+        case "ArrowRight":
+            e.preventDefault();
+            nextCard();
+            break;
+
+        // 数字快捷键
         case "1":
             prevCard();
             break;
@@ -3081,14 +3137,13 @@ document.addEventListener("keydown", (e) => {
             nextCard();
             break;
 
-        // WASD
+        // 添加卡片
         case "a":
         case "A":
             e.preventDefault();
             showAddCardModal();
             closeMenu();
             break;
-
 
         // 编辑
         case "e":
@@ -3102,18 +3157,21 @@ document.addEventListener("keydown", (e) => {
             e.preventDefault();
             toggleImmersiveMode();
             break;
- // 删除当前卡片
+
+        // 删除当前卡片
         case "Delete":
             e.preventDefault();
             deleteCurrentCard();
             break;
-        // 空格下一张
+
+        // 空格：下一张
         case " ":
             e.preventDefault();
             nextCard();
             break;
     }
 });
+
 
 // ==================== 模态框确定快捷键 ====================
 
