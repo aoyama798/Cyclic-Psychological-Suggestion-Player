@@ -4226,3 +4226,48 @@ moreBtn.addEventListener("click", (e) => {
     toggleMenu();
 });
 
+
+/* =========================================
+   全局黑暗明亮主题切换
+========================================= */
+
+(function initTheme() {
+
+    const root = document.documentElement;
+    const toggle = document.getElementById("themeToggle");
+    const icon = document.getElementById("themeIcon");
+    const text = document.getElementById("themeText");
+
+    // 读取保存的主题，默认黑暗模式
+    let theme = localStorage.getItem("web-theme") || "dark";
+
+    function applyTheme(mode) {
+
+        theme = mode;
+
+        root.setAttribute("data-theme", mode);
+
+        if (icon) {
+            icon.textContent = mode === "dark" ? "☀️" : "🌙";
+        }
+
+        if (text) {
+            text.textContent = mode === "dark"
+                ? "明亮模式"
+                : "黑暗模式";
+        }
+
+        localStorage.setItem("web-theme", mode);
+    }
+
+    // 初始化
+    applyTheme(theme);
+
+    // 点击切换
+    if (toggle) {
+        toggle.addEventListener("click", () => {
+            applyTheme(theme === "dark" ? "light" : "dark");
+        });
+    }
+
+})();
