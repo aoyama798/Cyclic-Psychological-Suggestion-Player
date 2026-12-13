@@ -30,6 +30,183 @@
 }
 
 
+
+/* =========================================
+   全局主题系统
+========================================= */
+/*==========明亮模式======*/
+
+/* 默认：黑暗模式 */
+:root {
+    color-scheme: dark;
+
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1f2430;
+    --border: #2a2f3a;
+
+    --text: #f1f1f1;
+    --text-secondary: #b8c1cf;
+    --text-muted: #888f9c;
+
+    --card-bg: #171a21;
+    --input-bg: #262b36;
+    --button-bg: #343b49;
+
+    --menu-bg: rgba(30,30,36,.92);
+    --hover-bg: rgba(255,255,255,.08);
+}
+
+/* 明亮模式 */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --border: #dce1e9;
+
+    --text: #252a34;
+    --text-secondary: #596273;
+    --text-muted: #858d9b;
+
+    --card-bg: #ffffff;
+    --input-bg: #f0f2f6;
+    --button-bg: #e5e9f0;
+
+    --menu-bg: rgba(255,255,255,.94);
+    --hover-bg: rgba(0,0,0,.055);
+}
+
+/* 全局背景和文字 */
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* 常用容器 */
+.screen,
+#player,
+.container,
+.front {
+    background-color: var(--bg);
+}
+
+.card,
+.modal-content {
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* 顶部导航 */
+.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+/* 二级菜单 */
+.more-menu {
+    background: var(--menu-bg);
+    border: 1px solid var(--border);
+}
+
+.more-menu button {
+    color: var(--text);
+}
+
+.more-menu button:hover {
+    background: var(--hover-bg);
+}
+
+/* 输入框 */
+input,
+textarea,
+select,
+.cardDeckSelect {
+    background: var(--input-bg);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+/* 表格 */
+.card-table td,
+.card-table th {
+    border-color: var(--border);
+}
+
+/* 普通文字 */
+.front-content,
+.bubble > *:nth-child(2),
+.hidden-deck-name {
+    color: var(--text);
+}
+
+/* 卡片 */
+.bubble {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+/* 明亮模式下的按钮 */
+:root[data-theme="light"] button {
+    color: var(--text);
+}
+
+/* 主题切换动画 */
+body,
+.card,
+.modal-content,
+.topbar,
+.more-menu,
+.bubble,
+.container,
+.front {
+    transition:
+        background-color .25s ease,
+        color .25s ease,
+        border-color .25s ease;
+}
+
+
+.theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 100001;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 14px;
+    border-radius: 12px;
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    cursor: pointer;
+
+    font-size: 14px;
+    transition: .2s;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .theme-toggle {
+        top: 12px;
+        right: 12px;
+        padding: 8px 10px;
+    }
+}
+
+/*==========明亮模式======*/
+/*==========明亮模式======*/
+
+
 /*==========主菜单 主菜单 主菜单 主菜单 主菜单 开始======*/
 /*==========主菜单 主菜单 主菜单 主菜单 主菜单 开始======*/
 /*==========主菜单 主菜单 主菜单 主菜单 主菜单 开始======*/
@@ -3012,4 +3189,412 @@ transform:translateY(-10px);
       margin-left: 45%;
     margin-bottom: 0px;
     text-transform: uppercase;
+}
+
+
+
+
+/* =========================================================
+   LIGHT THEME — 全局明亮模式颜色适配
+   放在整个 style.css 最末尾
+========================================================= */
+
+:root {
+    --text: #252a34;
+    --text-secondary: #596273;
+    --text-muted: #8490a0;
+
+    --control-bg: #f1f4f8;
+    --control-hover: #e7ecf3;
+
+    --menu-bg: rgba(255, 255, 255, .96);
+    --hover-bg: rgba(40, 55, 80, .07);
+
+    --shadow-light: 0 8px 28px rgba(30, 45, 70, .10);
+}
+
+/* =========================
+   主题变量
+========================= */
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f3f5f9;
+    --surface: #ffffff;
+    --surface-2: #edf1f6;
+    --border: #dce2eb;
+
+    --text: #252a34;
+    --text-secondary: #596273;
+    --text-muted: #8490a0;
+
+    --control-bg: #f1f4f8;
+    --control-hover: #e7ecf3;
+
+    --menu-bg: rgba(255, 255, 255, .96);
+    --hover-bg: rgba(40, 55, 80, .07);
+}
+
+/* =========================
+   1. 页面基础
+========================= */
+
+:root[data-theme="light"] body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+:root[data-theme="light"] .screen {
+    color: var(--text);
+}
+
+/* =========================
+   2. 主菜单气泡
+========================= */
+
+:root[data-theme="light"] .bubble {
+    background: rgba(255, 255, 255, .88);
+    border: 1px solid rgba(50, 65, 90, .10);
+
+    box-shadow:
+        0 8px 30px rgba(40, 55, 80, .09),
+        inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+:root[data-theme="light"] .bubble > *:nth-child(2) {
+    color: #354052;
+}
+
+:root[data-theme="light"] .bubble-streak {
+    background: rgba(45, 55, 70, .78);
+    color: #fff;
+}
+
+:root[data-theme="light"] .action-btn {
+    box-shadow: 0 3px 8px rgba(30, 45, 70, .18);
+}
+
+/* =========================
+   3. 顶部导航栏
+========================= */
+
+:root[data-theme="light"] .topbar {
+    background: linear-gradient(
+        180deg,
+        rgba(255,255,255,.9),
+        rgba(255,255,255,.65)
+    ), var(--surface);
+
+    border-bottom: 1px solid var(--border);
+}
+
+:root[data-theme="light"] #moreBtn {
+    background: #edf1f6;
+    color: #303a4b;
+}
+
+:root[data-theme="light"] #deckTitle {
+    color: var(--text);
+}
+
+/* =========================
+   4. 通用按钮
+========================= */
+
+:root[data-theme="light"] button {
+    background: #e8edf4;
+    color: #344054;
+}
+
+:root[data-theme="light"] button.secondary {
+    background: #e1e7ef;
+    color: #344054;
+}
+
+:root[data-theme="light"] .tool-btn {
+    background: #e8edf4;
+    color: #344054;
+}
+
+:root[data-theme="light"] .tool-btn:hover {
+    background: #dce4ef;
+}
+
+:root[data-theme="light"] .tool-btn.list {
+    background: #e8edf4;
+}
+
+/* 保留危险操作的语义颜色 */
+:root[data-theme="light"] .danger-btn {
+    background: #d64040;
+    color: #fff;
+}
+
+:root[data-theme="light"] .danger-btn:hover {
+    background: #b92f2f;
+}
+
+/* =========================
+   5. 卡片阅读区域
+========================= */
+
+:root[data-theme="light"] #player {
+    background: var(--bg);
+}
+
+:root[data-theme="light"] .card {
+    background: #fff;
+    box-shadow: 0 10px 40px rgba(40, 55, 80, .12);
+}
+
+:root[data-theme="light"] .container {
+    background:
+        radial-gradient(
+            circle at top,
+            rgba(47,128,237,.035),
+            transparent 70%
+        ),
+        var(--bg);
+}
+
+:root[data-theme="light"] .front {
+    background: #fff;
+}
+
+:root[data-theme="light"] .front-content {
+    color: #303744;
+}
+
+:root[data-theme="light"] .front-content.two-column {
+    column-rule: 1px solid rgba(40, 55, 80, .13);
+}
+
+:root[data-theme="light"] .front::-webkit-scrollbar-thumb {
+    background: rgba(50, 65, 90, .22);
+}
+
+/* =========================
+   6. 弹窗系统
+========================= */
+
+:root[data-theme="light"] .modal {
+    background: rgba(30, 40, 55, .38);
+}
+
+:root[data-theme="light"] .modal-content {
+    background: #fff;
+    color: var(--text);
+
+    border: 1px solid rgba(50, 65, 90, .10);
+
+    box-shadow: 0 16px 50px rgba(30, 45, 70, .16);
+}
+
+/* =========================
+   7. 输入框和下拉菜单
+========================= */
+
+:root[data-theme="light"] input,
+:root[data-theme="light"] select,
+:root[data-theme="light"] textarea {
+    color: var(--text);
+}
+
+:root[data-theme="light"] #deckModal .deck-basic-info input,
+:root[data-theme="light"] #newFront,
+:root[data-theme="light"] #deckNote,
+:root[data-theme="light"] .cardDeckSelect,
+:root[data-theme="light"] #cardDeckSelect {
+    background: var(--control-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+:root[data-theme="light"] #newFront:focus,
+:root[data-theme="light"] #deckNote:focus,
+:root[data-theme="light"] #cardDeckSelect:focus {
+    background: #fff;
+    border-color: #80aef0;
+    outline: none;
+}
+
+:root[data-theme="light"] #cardDeckSelect {
+    background-color: var(--control-bg);
+    color: var(--text);
+}
+
+/* =========================
+   8. 表格
+========================= */
+
+:root[data-theme="light"] .card-table td,
+:root[data-theme="light"] .card-table th {
+    border-color: #dce2eb;
+    color: #354052;
+}
+
+/* =========================
+   9. More 二级菜单
+========================= */
+
+:root[data-theme="light"] .more-menu {
+    background: var(--menu-bg);
+
+    border: 1px solid rgba(50, 65, 90, .12);
+
+    box-shadow: 0 8px 32px rgba(30, 45, 70, .16);
+}
+
+:root[data-theme="light"] .more-menu button {
+    color: #344054;
+}
+
+:root[data-theme="light"] .more-menu button:hover {
+    background: rgba(40, 55, 80, .08);
+}
+
+/* =========================
+   10. 导入弹窗
+========================= */
+
+:root[data-theme="light"] #importModal textarea {
+    background: #f1f4f8;
+    color: #303744;
+    border: 1px solid #dce2eb;
+}
+
+:root[data-theme="light"] #importModal textarea:focus {
+    background: #fff;
+}
+
+:root[data-theme="light"] .import-tip {
+    color: #758094;
+}
+
+:root[data-theme="light"] .secondary-btn {
+    background: #e8edf4;
+    color: #344054;
+}
+
+/* =========================
+   11. 隐藏分类管理
+========================= */
+
+:root[data-theme="light"] .hidden-deck-item {
+    background: #f0f3f8;
+}
+
+:root[data-theme="light"] .hidden-deck-item:hover {
+    background: #e4eaf2;
+}
+
+:root[data-theme="light"] .hidden-deck-name {
+    color: #303744;
+}
+
+:root[data-theme="light"] .hidden-deck-empty {
+    color: #8490a0;
+}
+
+/* =========================
+   12. 分类打卡区域
+========================= */
+
+:root[data-theme="light"] .deck-checkin {
+    background: #f5f7fa;
+    border: 1px solid #e0e5ed;
+}
+
+:root[data-theme="light"] .deck-checkin-title {
+    color: #303744;
+}
+
+:root[data-theme="light"] .deck-checkin-goal {
+    color: #008c58;
+}
+
+:root[data-theme="light"] .deck-checkin-goal.editable:hover {
+    color: #006b43;
+}
+
+:root[data-theme="light"] .deck-checkin-goal-input {
+    color: #303744;
+    border-bottom-color: #b9c3d1;
+}
+
+:root[data-theme="light"] .deck-checkin-streak {
+    color: #758094;
+}
+
+:root[data-theme="light"] .deck-checkin-today-btn {
+    background: #e3eaf3;
+    color: #344054;
+}
+
+:root[data-theme="light"] .deck-checkin-today-btn.completed {
+    background: #d5f1e4;
+    color: #176b45;
+}
+
+:root[data-theme="light"] .deck-checkin-week-btn {
+    background: #e6ebf2;
+    color: #344054;
+}
+
+:root[data-theme="light"] .deck-checkin-week-label {
+    color: #687589;
+}
+
+:root[data-theme="light"] .deck-checkin-weekdays span {
+    color: #8792a3;
+}
+
+:root[data-theme="light"] .checkin-cell {
+    background: #e5eaf1;
+    color: #647084;
+}
+
+:root[data-theme="light"] .checkin-cell.level-0 {
+    background: #e5eaf1;
+}
+
+:root[data-theme="light"] .checkin-cell.level-1 {
+    background: #2f80ed;
+    color: #fff;
+}
+
+:root[data-theme="light"] .checkin-cell.today {
+    outline-color: rgba(47, 128, 237, .8);
+}
+
+/* =========================
+   13. 其他文字组件
+========================= */
+
+:root[data-theme="light"] .summary-label,
+:root[data-theme="light"] .note-summary-label {
+    color: #758094;
+}
+
+:root[data-theme="light"] .weight-hud {
+    color: #344054;
+    background: rgba(255,255,255,.78);
+}
+
+:root[data-theme="light"] .weight-badge {
+    background: rgba(40, 55, 80, .07);
+    color: #9b7100;
+}
+
+/* =========================
+   14. 拖拽状态
+========================= */
+
+:root[data-theme="light"] .bubble.drag-over {
+    background: rgba(47, 128, 237, .10);
+}
+
+:root[data-theme="light"] .bubble.sortable-ghost {
+    background: rgba(47, 128, 237, .15) !important;
 }
